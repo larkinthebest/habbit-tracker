@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<a href="{{ url_for('main.habit_new') }}">+ Add habit</a>
+<table border="1" cellpadding="6">
+  <tr>
+    <th>Habit</th>
+    {% for d in days %}
+      <th>{{ d.strftime("%d.%m") }}</th>
+    {% endfor %}
+    <th>Actions</th>
+  </tr>
+  {% for h in habits %}
+  <tr data-habit="{{ h.id }}">
+    <td>{{ h.name }}</td>
+    {% for d in days %}
+      {% set log = logs_map.get((h.id, d)) %}
+      <td>
+        <button class="toggle" data-date="{{ d }}">
+          {{ "✅" if log and log.completed else "—" }}
+        </button>
+      </td>
+    {% endfor %}
+    <td>
+      <form method="post" action="{{ url_for('main.habit_delete', habit_id=h.id) }}">
+        {{ csrf_token() }}
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<script>
+document.querySelectorAll(".toggle").forEach(btn=>{
+  btn.addEventListener("click", async (e)=>{
+    const td = e.target.closest("td");
+    const tr = e.target.closest("tr");
+    const habitId = tr.getAttribute("data-habit");
+    const dateStr = e.target.getAttribute("data-date");
+
+    const formData = new FormData();
+    formData.append("habit_id", habitId);
+    formData.append("date", dateStr);
+
+    const resp = await fetch("{{ url_for('main.toggle_log') }}", {
+      method: "POST",
+      headers: {"X-CSRFToken": "{{ csrf_token() }}"},
+      body: formData
+    });
+    const data = await resp.json();
+    e.target.textContent = data.completed ? "✅" : "—";
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h2>New habit</h2>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ form.name.label }} {{ form.name() }}<br>
+  {{ form.description.label }} {{ form.description(rows=3) }}<br>
+  {{ form.frequency.label }} {{ form.frequency() }}<br>
+  {{ form.submit() }}
+</form>
+{% endblock %}
